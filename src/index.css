@@ -1,0 +1,41 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  font-family: Inter, system-ui, Avenir, Helvetica, Arial, sans-serif;
+  line-height: 1.5;
+  font-weight: 400;
+
+  color-scheme: dark;
+  color: rgba(255, 255, 255, 0.87);
+  background-color: #121224;
+}
+
+body {
+  margin: 0;
+  min-width: 320px;
+  min-height: 100vh;
+  overflow: hidden;
+  /* App-like feel */
+}
+
+@layer utilities {
+  .glass-panel {
+    @apply bg-opacity-20 bg-gray-900 backdrop-blur-lg border border-white/10 shadow-xl;
+  }
+
+  .animate-spin-slow {
+    animation: orbit 20s linear infinite;
+  }
+}
+
+@keyframes orbit {
+  from {
+    transform: rotateZ(0deg);
+  }
+
+  to {
+    transform: rotateZ(360deg);
+  }
+}
