@@ -52,7 +52,7 @@ export function useSimulation(viewConfig) {
     const stats = { turn, ...census(gridState) };
     useEffect(() => {
         const c = census(gridState);
-        setHistory(prev => [...prev, { turn, healthy: c.healthy, infected: c.infected, wbc: c.wbc, empty: c.empty }]
+        setHistory(prev => [...prev, { turn, healthy: c.healthy, infected: c.infected, wbc: c.wbc, empty: c.empty, immune: c.immune }]
             .slice(-HISTORY_LENGTH));
     }, [gridState]); // eslint-disable-line react-hooks/exhaustive-deps
 

@@ -3,7 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
     CELL_TYPES, GRID_MODES, DEFAULT_CONFIG, atLeastOne, createGrid, step, census,
-    makeRng, neighbourCells, runToEnd, cellKey,
+    makeRng, neighbourCells, runToEnd, cellKey, criticalCoverage,
 } from '../src/model/markov.js';
 
 test('k independent neighbours give 1 - (1 - p)^k', () => {
@@ -82,4 +82,41 @@ test('step does not modify its input', () => {
     const before = JSON.stringify(g);
     step(g, DEFAULT_CONFIG, GRID_MODES.TWO_D, rng);
     assert.equal(JSON.stringify(g), before);
+});
+
+test('protected cells are never infected', () => {
+    const rng = makeRng(3);
+    const cfg = { ...DEFAULT_CONFIG, infectionRate: 1, waningRate: 0 };
+    let g = createGrid({ mode: GRID_MODES.TWO_D, config: cfg, rng, randomize: false });
+    g[cellKey(5, 5, 0, '2D')].type = CELL_TYPES.IMMUNE;
+    g[cellKey(6, 5, 0, '2D')].type = CELL_TYPES.VIRUS;
+    g[cellKey(4, 5, 0, '2D')].type = CELL_TYPES.VIRUS;
+    g = step(g, cfg, GRID_MODES.TWO_D, rng);
+    assert.equal(g[cellKey(5, 5, 0, '2D')].type, CELL_TYPES.IMMUNE);
+});
+
+test('protection wanes at the set rate', () => {
+    const rng = makeRng(11);
+    const cfg = { ...DEFAULT_CONFIG, waningRate: 0.3 };
+    let lost = 0;
+    const N = 4000;
+    for (let i = 0; i < N; i++) {
+        const g = createGrid({ mode: GRID_MODES.ONE_D, config: cfg, rng, randomize: false });
+        g[cellKey(3, 0, 0, '1D')].type = CELL_TYPES.IMMUNE;
+        if (step(g, cfg, GRID_MODES.ONE_D, rng)[cellKey(3, 0, 0, '1D')].type === CELL_TYPES.HEALTHY) lost++;
+    }
+    assert.ok(Math.abs(lost / N - 0.3) < 0.03, `waning share ${lost / N}`);
+});
+
+test('zero coverage replays the unvaccinated run exactly', () => {
+    const a = runToEnd({ seed: 9 });
+    const b = runToEnd({ seed: 9, config: { ...DEFAULT_CONFIG, vaccineCoverage: 0, waningRate: 0 } });
+    assert.deepEqual(a, b);
+});
+
+test('enough coverage stops an outbreak that otherwise persists', () => {
+    const config = { ...DEFAULT_CONFIG, infectionRate: 0.15 };
+    const { curve } = criticalCoverage({ coverages: [0, 0.5], config, seeds: 5 });
+    assert.ok(curve[0].persist > curve[1].persist);
+    assert.equal(curve[1].persist, 0);
 });

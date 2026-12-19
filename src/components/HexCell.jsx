@@ -26,6 +26,7 @@ const COLORS = {
     [CELL_TYPES.HEALTHY]: '#00f2ff',
     [CELL_TYPES.VIRUS]: '#ff0055',
     [CELL_TYPES.WBC]: '#ffffff',
+    [CELL_TYPES.IMMUNE]: '#34d399',
 };
 
 export const HexCell = React.memo(({ q, r, type, onClick, gridMode }) => {
@@ -45,6 +46,10 @@ export const HexCell = React.memo(({ q, r, type, onClick, gridMode }) => {
                     opacity={opacity * 0.6}
                     style={{ filter: 'blur(3px)' }}
                 />
+                {type === CELL_TYPES.IMMUNE && (
+                    <circle r={HEX_SIZE * 0.42} cy={offsetY} fill="none" stroke="#34d399"
+                            strokeWidth="2" opacity={opacity} />
+                )}
                 {ASSETS[type] && (
                     <image
                         href={ASSETS[type]}

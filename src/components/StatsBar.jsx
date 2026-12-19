@@ -6,6 +6,7 @@ export function StatsBar({ stats }) {
             <span className="text-white font-bold">Time Step: {stats.turn}</span>
             <span className="text-green-400">Healthy Cells: {stats.healthy}%</span>
             <span className="text-red-400">Infected Cells: {stats.infected}%</span>
+            <span className="text-emerald-400">Protected: {stats.immune}%</span>
             <span className="text-yellow-400">Empty Space: {stats.empty}%</span>
         </div>
     );

@@ -142,6 +142,30 @@ export function Sidebar({
                     />
                 </div>
 
+                <div className="p-4 rounded-xl border border-emerald-500/30 bg-emerald-900/10">
+                    <h3 className="text-xs font-bold text-emerald-400 mb-3 uppercase tracking-wider">Protection</h3>
+                    <Slider
+                        label="Vaccine coverage"
+                        value={config.vaccineCoverage}
+                        min={0} max={0.95} step={0.05}
+                        onChange={v => updateConfig('vaccineCoverage', v)}
+                        color="emerald"
+                        format={v => Math.round(v * 100) + '%'}
+                    />
+                    <Slider
+                        label="Waning (ω)"
+                        value={config.waningRate}
+                        min={0} max={0.1} step={0.005}
+                        onChange={v => updateConfig('waningRate', v)}
+                        color="emerald"
+                        format={v => (v * 100).toFixed(1) + '%/step'}
+                    />
+                    <p className="text-[9px] leading-snug text-white/40">
+                        Coverage protects new cells as they regrow and the starting tissue on the next randomize.
+                        Paint protected cells with the green brush to try ring vaccination.
+                    </p>
+                </div>
+
                 <div className="p-4 rounded-xl border border-cyan-500/30 bg-cyan-900/10">
                     <h3 className="text-xs font-bold text-cyan-400 mb-3 uppercase tracking-wider">Settings</h3>
                     <Slider
@@ -158,9 +182,10 @@ export function Sidebar({
             {/* Brush Tools */}
             <div className="mt-6 pb-6 border-t border-white/10 pt-6">
                 <h3 className="text-xs font-bold text-white/50 mb-3 uppercase tracking-wider">Brush Tools</h3>
-                <div className="grid grid-cols-4 gap-2">
+                <div className="grid grid-cols-5 gap-2">
                     <ToolBtn type={CELL_TYPES.HEALTHY} selected={selectedTool === CELL_TYPES.HEALTHY} onClick={() => setSelectedTool(CELL_TYPES.HEALTHY)} color="bg-cyan-400" />
                     <ToolBtn type={CELL_TYPES.VIRUS} selected={selectedTool === CELL_TYPES.VIRUS} onClick={() => setSelectedTool(CELL_TYPES.VIRUS)} color="bg-red-500" />
+                    <ToolBtn type={CELL_TYPES.IMMUNE} selected={selectedTool === CELL_TYPES.IMMUNE} onClick={() => setSelectedTool(CELL_TYPES.IMMUNE)} color="bg-emerald-400" />
                     <ToolBtn type={CELL_TYPES.WBC} selected={selectedTool === CELL_TYPES.WBC} onClick={() => setSelectedTool(CELL_TYPES.WBC)} color="bg-white" />
                     <ToolBtn type={CELL_TYPES.EMPTY} selected={selectedTool === CELL_TYPES.EMPTY} onClick={() => setSelectedTool(CELL_TYPES.EMPTY)} color="bg-gray-800 border border-gray-600" />
                 </div>
@@ -174,6 +199,7 @@ const SLIDER_COLORS = {
     red: { text: 'text-red-400', accent: 'accent-red-500' },
     green: { text: 'text-green-400', accent: 'accent-green-500' },
     yellow: { text: 'text-yellow-400', accent: 'accent-yellow-500' },
+    emerald: { text: 'text-emerald-400', accent: 'accent-emerald-500' },
 };
 
 function Slider({ label, value, min = 0, max = 1, step = 0.01, onChange, color = "cyan", format }) {
@@ -202,6 +228,7 @@ function ToolBtn({ type, selected, onClick, color }) {
         'HEALTHY': '/assets/healthy_cell.png',
         'VIRUS': '/assets/virus_particle.png',
         'WBC': '/assets/defender_cell.png',
+        'IMMUNE': null, // protected cell: green dot
         'EMPTY': null // No icon for empty, use the circle
     };
 
@@ -210,6 +237,7 @@ function ToolBtn({ type, selected, onClick, color }) {
     return (
         <button
             onClick={onClick}
+            title={type === 'IMMUNE' ? 'Protected cell' : type.charAt(0) + type.slice(1).toLowerCase()}
             className={clsx(
                 "w-full aspect-square rounded-lg transition-all relative group overflow-hidden",
                 selected ? "ring-2 ring-white scale-105" : "hover:scale-110 opacity-70 hover:opacity-100"

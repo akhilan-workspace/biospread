@@ -15,6 +15,7 @@ export function StatsPanel({ history, config }) {
                         />
                         <Line type="monotone" dataKey="healthy" stroke="#00f2ff" strokeWidth={2} dot={false} />
                         <Line type="monotone" dataKey="infected" stroke="#ff0055" strokeWidth={2} dot={false} />
+                        <Line type="monotone" dataKey="immune" stroke="#34d399" strokeWidth={2} dot={false} />
                         <Line type="monotone" dataKey="wbc" stroke="#ffffff" strokeWidth={1} dot={false} />
                     </LineChart>
                 </ResponsiveContainer>
@@ -52,6 +53,7 @@ export function StatsPanel({ history, config }) {
                 <p className="mt-2 text-[9px] leading-snug text-white/30">
                     With k neighbours acting independently, a rate p becomes 1 − (1 − p)<sup>k</sup>.
                     * Clearance needs an immune-cell neighbour. Infected cells also die after {config.virusLifespan} steps.
+                    Protected cells cannot be infected and revert to healthy with ω = {(config.waningRate * 100).toFixed(1)}% per step.
                 </p>
             </div>
         </div>
